@@ -8,122 +8,139 @@
   <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
   <style>
     :root {
-      --bg: #ffffff;
-      --fg: #1f2937;
-      --accent: #2563eb;
+      --bg: #f6f7fb;
+      --fg: #1b2333;
+      --accent: #4f46e5;
+      --accent2: #7c3aed;
       --accent-fg: #ffffff;
-      --card: color-mix(in srgb, var(--fg) 5%, var(--bg));
-      --border: color-mix(in srgb, var(--fg) 18%, var(--bg));
-      --muted: color-mix(in srgb, var(--fg) 68%, var(--bg));
+      --surface: #ffffff;
+      --card: color-mix(in srgb, var(--fg) 4%, var(--bg));
+      --border: color-mix(in srgb, var(--fg) 12%, var(--bg));
+      --muted: color-mix(in srgb, var(--fg) 62%, var(--bg));
       --ok: #16a34a;
       --ko: #dc2626;
+      --shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 14px rgba(16,24,40,.06);
     }
     @media (prefers-color-scheme: dark) {
-      :root { --bg: #232323; --fg: #f3f4f6; --accent: #3b82f6; }
+      :root { --bg: #1c1d22; --fg: #eef0f6; --accent: #818cf8; --accent2: #a78bfa; --accent-fg: #14142a; --surface: #25262d; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.35); }
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; }
-    body {
-      font-family: "Segoe UI", system-ui, Arial, sans-serif;
-      font-size: 15px; line-height: 1.45;
-      padding: 14px; color: var(--fg); background: var(--bg);
-    }
-    header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
-    h1 { font-size: 18px; margin: 0; font-weight: 600; }
-    .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); white-space: nowrap; }
+    body { font-family: "Segoe UI Variable", "Segoe UI", system-ui, Arial, sans-serif; font-size: 15px; line-height: 1.5; padding: 16px 14px 24px; color: var(--fg); background: var(--bg); -webkit-font-smoothing: antialiased; }
+    svg { display: block; flex: none; }
+
+    header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .logo { width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 19px; box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 40%, transparent); }
+    .titles { flex: 1; min-width: 0; }
+    h1 { font-size: 17px; margin: 0; font-weight: 650; letter-spacing: -.01em; line-height: 1.2; }
+    .sub { font-size: 12px; color: var(--muted); margin: 0; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); white-space: nowrap; }
     .pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
-    .pill.ok { color: var(--ok); border-color: var(--ok); }
-    .pill.ok::before { background: var(--ok); }
-    .pill.ko { color: var(--ko); border-color: var(--ko); }
-    .pill.ko::before { background: var(--ko); }
-    .intro { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+    .pill.ok { color: var(--ok); } .pill.ok::before { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 25%, transparent); }
+    .pill.ko { color: var(--ko); } .pill.ko::before { background: var(--ko); }
 
-    .section-title { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 16px 0 6px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .label { font-size: 12px; font-weight: 600; color: var(--muted); margin: 18px 2px 7px; display: flex; align-items: center; gap: 6px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); padding: 14px; }
 
-    .mail-subject { font-weight: 600; font-size: 15px; margin: 0 0 2px; overflow-wrap: anywhere; }
-    .mail-from { color: var(--muted); font-size: 13px; margin: 0 0 8px; overflow-wrap: anywhere; }
-    .mail-body { font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 4.4em; overflow: hidden; position: relative; }
-    .mail-body.open { max-height: 260px; overflow: auto; }
-    .link { background: none; border: 0; padding: 0; margin: 8px 0 0; color: var(--accent); font: inherit; font-size: 13px; cursor: pointer; }
+    .mail-head { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+    .avatar { width: 36px; height: 36px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 16%, var(--surface)); color: var(--accent); display: grid; place-items: center; font-weight: 650; font-size: 15px; text-transform: uppercase; }
+    .mail-meta { min-width: 0; }
+    .mail-subject { font-weight: 650; font-size: 15px; margin: 0; line-height: 1.3; overflow-wrap: anywhere; }
+    .mail-from { color: var(--muted); font-size: 12.5px; margin: 1px 0 0; overflow-wrap: anywhere; }
+    .mail-body { font-size: 14px; color: color-mix(in srgb, var(--fg) 85%, var(--bg)); white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; border-top: 1px solid var(--border); padding-top: 10px; }
+    .mail-body.open { display: block; max-height: 280px; overflow: auto; }
+    .link { background: none; border: 0; padding: 0; margin: 8px 0 0; color: var(--accent); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
 
-    textarea, input[type=password], input[type=text] {
-      width: 100%; font: inherit; font-size: 15px; color: var(--fg); background: var(--bg);
-      border: 1px solid var(--border); border-radius: 8px; padding: 10px;
-    }
-    textarea { min-height: 84px; resize: vertical; }
-    textarea:focus, input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+    textarea, input[type=password], input[type=text] { width: 100%; font: inherit; font-size: 15px; color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; box-shadow: var(--shadow); }
+    textarea { min-height: 92px; resize: vertical; }
+    textarea:focus, input:focus { outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: 1px; border-color: transparent; }
+    ::placeholder { color: color-mix(in srgb, var(--fg) 40%, var(--bg)); }
 
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
-    .chip { font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); cursor: pointer; }
-    .chip:hover { border-color: var(--accent); color: var(--accent); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+    .chip { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--fg); cursor: pointer; transition: all .15s; }
+    .chip:hover { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
 
-    .btn { font: inherit; font-size: 15px; font-weight: 600; border: 0; border-radius: 8px; padding: 11px 14px; cursor: pointer; width: 100%; margin-top: 10px; background: var(--accent); color: var(--accent-fg); }
-    .btn.secondary { background: var(--card); color: var(--fg); border: 1px solid var(--border); font-weight: 500; }
-    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn { display: flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-size: 15px; font-weight: 600; border: 0; border-radius: 12px; padding: 13px 14px; cursor: pointer; width: 100%; margin-top: 12px; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: var(--accent-fg); box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 35%, transparent); transition: transform .1s, filter .15s; }
+    .btn:hover:not(:disabled) { filter: brightness(1.07); }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn.secondary { background: var(--surface); color: var(--fg); border: 1px solid var(--border); font-weight: 500; box-shadow: none; }
+    .btn.small { padding: 10px 12px; font-size: 14px; }
+    .btn:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; }
     .row { display: flex; gap: 8px; }
-    .row .btn { margin-top: 10px; }
+    .row .btn { margin-top: 12px; }
 
-    .result { margin-top: 16px; border: 2px solid var(--accent); border-radius: 10px; background: var(--card); padding: 12px; display: none; }
-    .result-title { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); margin: 0 0 8px; }
-    .result-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.55; user-select: text; }
+    .result { margin-top: 18px; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); padding: 14px; display: none; position: relative; border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border)); }
+    .result::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px; border-radius: 0 4px 4px 0; background: linear-gradient(180deg, var(--accent), var(--accent2)); }
+    .result-title { font-size: 12px; font-weight: 650; color: var(--accent); margin: 0 0 10px 6px; display: flex; align-items: center; gap: 6px; }
+    .result-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.6; margin-left: 6px; user-select: text; }
 
-    .banner { border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-top: 12px; display: none; }
-    .banner.err { background: color-mix(in srgb, var(--ko) 14%, var(--bg)); border: 1px solid var(--ko); }
-    .banner.info { background: var(--card); border: 1px solid var(--border); color: var(--muted); }
-    .banner.good { background: color-mix(in srgb, var(--ok) 14%, var(--bg)); border: 1px solid var(--ok); }
+    .banner { border-radius: 12px; padding: 10px 12px; font-size: 13px; margin-top: 12px; display: none; }
+    .banner.err { background: color-mix(in srgb, var(--ko) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--ko) 50%, var(--surface)); }
+    .banner.info { background: color-mix(in srgb, var(--accent) 7%, var(--surface)); border: 1px solid var(--border); color: var(--muted); }
+    .banner.good { background: color-mix(in srgb, var(--ok) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--ok) 45%, var(--surface)); }
 
-    details { margin-top: 20px; border-top: 1px solid var(--border); padding-top: 10px; }
+    .foot { margin: 18px 2px 0; font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: flex-start; }
+    details { margin-top: 18px; border-top: 1px solid var(--border); padding-top: 12px; }
     summary { cursor: pointer; font-size: 13px; color: var(--muted); }
-    .field-label { font-size: 13px; font-weight: 600; margin: 10px 0 4px; }
+    .field-label { font-size: 13px; font-weight: 600; margin: 12px 0 5px; }
 
-    .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; margin-right: 8px; vertical-align: -2px; animation: spin .8s linear infinite; }
+    .spinner { width: 15px; height: 15px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .empty { text-align: center; color: var(--muted); padding: 24px 8px; }
+    .empty { text-align: center; color: var(--muted); padding: 40px 8px; }
   </style>
 </head>
 <body>
   <header>
-    <h1>Agent Vantelor</h1>
+    <div class="logo">V</div>
+    <div class="titles">
+      <h1>Agent Vantelor</h1>
+      <p class="sub">Assistant de réponse</p>
+    </div>
     <span id="status" class="pill">test en cours</span>
   </header>
-  <p class="intro">L'agent propose un texte. Il n'envoie jamais le message : vous l'envoyez vous-même avec le bouton Envoyer d'Outlook.</p>
 
   <div id="emptyState" class="empty" style="display:none">Sélectionnez un message pour commencer.</div>
 
   <div id="mainArea">
-    <div class="section-title">Message concerné</div>
+    <div class="label">Message</div>
     <div class="card">
-      <p id="mailSubject" class="mail-subject">Chargement du message...</p>
-      <p id="mailFrom" class="mail-from"></p>
+      <div class="mail-head">
+        <div id="avatar" class="avatar">?</div>
+        <div class="mail-meta">
+          <p id="mailSubject" class="mail-subject">Chargement du message...</p>
+          <p id="mailFrom" class="mail-from"></p>
+        </div>
+      </div>
       <div id="mailBody" class="mail-body"></div>
       <button id="toggleBody" class="link" style="display:none">Afficher tout le message</button>
     </div>
 
-    <div class="section-title">Votre demande</div>
-    <textarea id="instruction" placeholder="Exemple : rends la réponse plus courte et propose une chambre double pour le 24 décembre."></textarea>
+    <div class="label">Que doit faire l'agent ?</div>
+    <textarea id="instruction" placeholder="Exemple : réponds poliment, confirme les dates et demande le nombre d'adultes."></textarea>
     <div class="chips" id="chips">
       <button class="chip" data-text="Fais une réponse courte et polie.">Réponse courte</button>
       <button class="chip" data-text="Remercie le client pour son message.">Remercier</button>
       <button class="chip" data-text="Rends le ton plus chaleureux.">Plus chaleureux</button>
       <button class="chip" data-text="Traduis la réponse en anglais.">En anglais</button>
     </div>
-    <button id="send" class="btn">Demander à l'agent</button>
-    <button id="reload" class="btn secondary">Relire le message</button>
+    <button id="send" class="btn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>Demander à l'agent</span></button>
+    <button id="reload" class="btn secondary small">Relire le message</button>
 
     <div id="errBanner" class="banner err"></div>
 
     <div id="result" class="result">
-      <p class="result-title">Proposition de l'agent</p>
+      <p class="result-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>Proposition de l'agent</p>
       <div id="resultText" class="result-text"></div>
       <div class="row">
-        <button id="apply" class="btn">Appliquer au brouillon</button>
-        <button id="copy" class="btn secondary">Copier le texte</button>
+        <button id="apply" class="btn small"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>Appliquer</span></button>
+        <button id="copy" class="btn secondary small"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>Copier</span></button>
       </div>
       <div id="okBanner" class="banner good"></div>
     </div>
 
     <div id="modeNote" class="banner info"></div>
+
+    <div class="foot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-top:3px"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>L'agent ne fait que proposer. C'est toujours vous qui relisez et envoyez.</span></div>
   </div>
 
   <details>
@@ -132,13 +149,14 @@
     <input id="baseUrl" type="text" />
     <div class="field-label">Code d'accès</div>
     <input id="accessCode" type="password" autocomplete="off" placeholder="À saisir une seule fois" />
-    <button id="save" class="btn secondary">Enregistrer</button>
+    <button id="save" class="btn secondary small">Enregistrer</button>
     <div id="saveNote" class="banner good"></div>
   </details>
 
   <script>
     var DEFAULT_BASE = "https://n8n.vantelor.com/webhook";
     var HEADER_NAME = "x-hub-secret";
+    var SEND_HTML = "";
     var state = { item: null, composeMode: false, subject: "", from: "", body: "", lastText: "", history: [], token: 0 };
 
     function $(id) { return document.getElementById(id); }
@@ -148,16 +166,7 @@
     function setStatus(text, cls) { var s = $("status"); s.textContent = text; s.className = "pill " + (cls || ""); }
     function showBanner(id, text) { var b = $(id); b.textContent = text; b.style.display = text ? "block" : "none"; }
 
-    function applyTheme() {
-      try {
-        var t = Office.context.officeTheme;
-        if (t && t.bodyBackgroundColor && t.bodyForegroundColor) {
-          var r = document.documentElement.style;
-          r.setProperty("--bg", t.bodyBackgroundColor);
-          r.setProperty("--fg", t.bodyForegroundColor);
-        }
-      } catch (e) {}
-    }
+    function applyTheme() {}
 
     function getAsyncP(fn) {
       return new Promise(function (resolve) {
@@ -204,6 +213,7 @@
 
       $("mailSubject").textContent = subject || "(sans objet)";
       $("mailFrom").textContent = (state.composeMode ? "À : " : "De : ") + (from || "inconnu");
+      $("avatar").textContent = ((from || subject || "?").trim().charAt(0)) || "?";
       var preview = body.length > 4000 ? body.slice(0, 4000) + "\n[...]" : body;
       $("mailBody").textContent = preview;
       $("toggleBody").style.display = body.length > 160 ? "inline" : "none";
@@ -233,8 +243,8 @@
     function setBusy(on) {
       var b = $("send");
       b.disabled = on;
-      if (on) { b.innerHTML = '<span class="spinner"></span>L’agent rédige...'; }
-      else { b.textContent = "Demander à l'agent"; }
+      if (on) { b.innerHTML = '<span class="spinner"></span><span>L’agent rédige...</span>'; }
+      else { b.innerHTML = SEND_HTML; }
     }
 
     async function ask() {
@@ -299,6 +309,7 @@
     }
 
     Office.onReady(function () {
+      SEND_HTML = $("send").innerHTML;
       applyTheme();
       $("baseUrl").value = lsGet("baseUrl", DEFAULT_BASE);
       $("accessCode").value = lsGet("accessCode", "");
