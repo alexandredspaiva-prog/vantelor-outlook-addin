@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+  <title>Agent Vantelor</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: "Segoe UI", Arial, sans-serif; font-size: 14px; margin: 0; padding: 12px; color: #1f2937; background: #fff; }
+    h1 { font-size: 16px; margin: 0 0 4px; }
+    .muted { color: #6b7280; font-size: 12px; }
+    .status { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 10px; background: #e5e7eb; margin-left: 6px; }
+    .status.ok { background: #d1fae5; color: #065f46; }
+    .status.ko { background: #fee2e2; color: #991b1b; }
+    .box { border: 1px solid #e5e7eb; border-radius: 6px; padding: 8px; margin: 10px 0; background: #f9fafb; max-height: 160px; overflow: auto; white-space: pre-wrap; font-size: 13px; }
+    .label { font-weight: 600; font-size: 12px; margin-top: 10px; }
+    textarea, input[type=password], input[type=text] { width: 100%; border: 1px solid #d1d5db; border-radius: 6px; padding: 8px; font: inherit; }
+    textarea { min-height: 70px; resize: vertical; }
+    button { font: inherit; border: 0; border-radius: 6px; padding: 8px 12px; cursor: pointer; background: #1f2937; color: #fff; margin: 6px 6px 0 0; }
+    button.secondary { background: #e5e7eb; color: #111827; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    .chat { margin-top: 10px; }
+    .msg { padding: 8px; border-radius: 6px; margin: 6px 0; white-space: pre-wrap; font-size: 13px; }
+    .msg.user { background: #dbeafe; }
+    .msg.agent { background: #f3f4f6; }
+    .msg.err { background: #fee2e2; color: #991b1b; }
+    details { margin-top: 12px; }
+    summary { cursor: pointer; font-size: 12px; color: #374151; }
+    .note { font-size: 12px; color: #92400e; background: #fef3c7; padding: 6px 8px; border-radius: 6px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <h1>Agent Vantelor <span id="status" class="status">test en cours</span></h1>
+  <div class="muted">L'agent propose un texte. Il n'envoie jamais le message. Vous l'envoyez avec le bouton Envoyer d'Outlook.</div>
+
+  <div class="label">Message concerné</div>
+  <div id="ctx" class="box">Chargement du message...</div>
+
+  <div class="label">Votre demande à l'agent</div>
+  <textarea id="instruction" placeholder="Exemple : rends la réponse plus courte et propose une chambre double pour le 24 décembre."></textarea>
+  <div>
+    <button id="send">Demander à l'agent</button>
+    <button id="reload" class="secondary">Relire le message</button>
+  </div>
+
+  <div id="chat" class="chat"></div>
+  <div>
+    <button id="apply" class="secondary" disabled>Appliquer au brouillon</button>
+    <button id="copy" class="secondary" disabled>Copier le texte</button>
+  </div>
+  <div id="modeNote" class="note" style="display:none"></div>
+
+  <details>
+    <summary>Réglages (test)</summary>
+    <div class="label">Adresse du service</div>
+    <input id="baseUrl" type="text" />
+    <div class="label">Code d'accès</div>
+    <input id="accessCode" type="password" autocomplete="off" placeholder="À saisir une seule fois" />
+    <button id="save" class="secondary">Enregistrer</button>
+  </details>
+
+  <script>
+    var DEFAULT_BASE = "https://n8n.vantelor.com/webhook";
+    var HEADER_NAME = "x-hub-secret";
+    var state = { item: null, composeMode: false, subject: "", from: "", body: "", lastText: "", history: [] };
+
+    function $(id) { return document.getElementById(id); }
+    function lsGet(k, d) { try { var v = window.localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
+    function lsSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
+    function setStatus(text, cls) { var s = $("status"); s.textContent = text; s.className = "status " + (cls || ""); }
+    function addMsg(text, cls) { var d = document.createElement("div"); d.className = "msg " + cls; d.textContent = text; $("chat").appendChild(d); d.scrollIntoView({ block: "end" }); }
+
+    function getAsyncP(fn) {
+      return new Promise(function (resolve) {
+        try { fn(function (r) { resolve(r && r.status === Office.AsyncResultStatus.Succeeded ? r.value : null); }); }
+        catch (e) { resolve(null); }
+      });
+    }
+
+    async function readMessage() {
+      var item = Office.context.mailbox.item;
+      state.item = item;
+      state.composeMode = typeof item.body.setAsync === "function";
+      if (state.composeMode) {
+        state.subject = (await getAsyncP(function (cb) { item.subject.getAsync(cb); })) || "";
+        var to = await getAsyncP(function (cb) { item.to.getAsync(cb); });
+        state.from = (to && to.length) ? to.map(function (r) { return r.emailAddress; }).join(", ") : "";
+      } else {
+        state.subject = item.subject || "";
+        state.from = (item.from && item.from.emailAddress) ? item.from.emailAddress : "";
+      }
+      state.body = (await getAsyncP(function (cb) { item.body.getAsync(Office.CoercionType.Text, cb); })) || "";
+      $("ctx").textContent = "Objet : " + state.subject + "\n" + (state.composeMode ? "À : " : "De : ") + state.from + "\n\n" + state.body.slice(0, 1500) + (state.body.length > 1500 ? "\n[...]" : "");
+      var note = $("modeNote");
+      if (state.composeMode) { note.style.display = "none"; }
+      else {
+        note.style.display = "block";
+        note.textContent = "Message ouvert en lecture : le bouton Appliquer est indisponible. Utilisez Copier le texte, ou ouvrez une réponse pour appliquer directement au brouillon.";
+      }
+    }
+
+    async function health() {
+      try {
+        var r = await fetch($("baseUrl").value.replace(/\/$/, "") + "/outlook-chat-sante", { method: "GET" });
+        var j = await r.json();
+        if (j && j.ok) { setStatus("agent en ligne", "ok"); return; }
+      } catch (e) {}
+      setStatus("agent hors ligne", "ko");
+    }
+
+    async function ask() {
+      var instruction = $("instruction").value.trim();
+      if (!instruction) { return; }
+      var code = $("accessCode").value || lsGet("accessCode", "");
+      if (!code) { addMsg("Saisissez d'abord le code d'accès dans les réglages.", "err"); return; }
+      $("send").disabled = true;
+      addMsg(instruction, "user");
+      var draft = state.composeMode ? ((await getAsyncP(function (cb) { state.item.body.getAsync(Office.CoercionType.Text, cb); })) || "") : state.body;
+      var payload = {
+        instruction: instruction,
+        draft: draft,
+        original: state.composeMode ? "" : state.body,
+        subject: state.subject,
+        from: state.from,
+        history: state.history
+      };
+      try {
+        var headers = { "Content-Type": "application/json" };
+        headers[HEADER_NAME] = code;
+        var r = await fetch($("baseUrl").value.replace(/\/$/, "") + "/outlook-chat", { method: "POST", headers: headers, body: JSON.stringify(payload) });
+        if (r.status === 401 || r.status === 403) { addMsg("Code d'accès refusé.", "err"); }
+        else {
+          var j = await r.json();
+          if (j.ok) {
+            state.lastText = j.text;
+            state.history.push({ role: "user", content: instruction });
+            state.history.push({ role: "agent", content: j.text });
+            addMsg(j.text, "agent");
+            $("apply").disabled = !state.composeMode;
+            $("copy").disabled = false;
+            $("instruction").value = "";
+          } else { addMsg(j.error || "L'agent n'a pas répondu.", "err"); }
+        }
+      } catch (e) { addMsg("Impossible de joindre l'agent. Vérifiez la connexion.", "err"); }
+      $("send").disabled = false;
+    }
+
+    function escapeHtml(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+    function applyToDraft() {
+      if (!state.composeMode || !state.lastText) { return; }
+      var html = "<div>" + escapeHtml(state.lastText).replace(/\n/g, "<br>") + "</div>";
+      state.item.body.setAsync(html, { coercionType: Office.CoercionType.Html }, function (r) {
+        if (r.status === Office.AsyncResultStatus.Succeeded) { addMsg("Brouillon mis à jour. Relisez-le puis envoyez-le vous-même.", "agent"); }
+        else { addMsg("Impossible de modifier le brouillon : " + (r.error && r.error.message ? r.error.message : "erreur"), "err"); }
+      });
+    }
+
+    function copyText() {
+      if (!state.lastText) { return; }
+      var ta = document.createElement("textarea");
+      ta.value = state.lastText; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); addMsg("Texte copié.", "agent"); } catch (e) { addMsg("Copie impossible.", "err"); }
+      document.body.removeChild(ta);
+    }
+
+    Office.onReady(function () {
+      $("baseUrl").value = lsGet("baseUrl", DEFAULT_BASE);
+      $("accessCode").value = lsGet("accessCode", "");
+      $("save").onclick = function () { lsSet("baseUrl", $("baseUrl").value.trim()); lsSet("accessCode", $("accessCode").value); health(); addMsg("Réglages enregistrés.", "agent"); };
+      $("send").onclick = ask;
+      $("reload").onclick = readMessage;
+      $("apply").onclick = applyToDraft;
+      $("copy").onclick = copyText;
+      readMessage().then(health);
+    });
+  </script>
+</body>
+</html>
