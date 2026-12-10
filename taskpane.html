@@ -7,70 +7,157 @@
   <title>Agent Vantelor</title>
   <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
   <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #1f2937;
+      --accent: #2563eb;
+      --accent-fg: #ffffff;
+      --card: color-mix(in srgb, var(--fg) 5%, var(--bg));
+      --border: color-mix(in srgb, var(--fg) 18%, var(--bg));
+      --muted: color-mix(in srgb, var(--fg) 68%, var(--bg));
+      --ok: #16a34a;
+      --ko: #dc2626;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #232323; --fg: #f3f4f6; --accent: #3b82f6; }
+    }
     * { box-sizing: border-box; }
-    body { font-family: "Segoe UI", Arial, sans-serif; font-size: 14px; margin: 0; padding: 12px; color: #1f2937; background: #fff; }
-    h1 { font-size: 16px; margin: 0 0 4px; }
-    .muted { color: #6b7280; font-size: 12px; }
-    .status { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 10px; background: #e5e7eb; margin-left: 6px; }
-    .status.ok { background: #d1fae5; color: #065f46; }
-    .status.ko { background: #fee2e2; color: #991b1b; }
-    .box { border: 1px solid #e5e7eb; border-radius: 6px; padding: 8px; margin: 10px 0; background: #f9fafb; max-height: 160px; overflow: auto; white-space: pre-wrap; font-size: 13px; }
-    .label { font-weight: 600; font-size: 12px; margin-top: 10px; }
-    textarea, input[type=password], input[type=text] { width: 100%; border: 1px solid #d1d5db; border-radius: 6px; padding: 8px; font: inherit; }
-    textarea { min-height: 70px; resize: vertical; }
-    button { font: inherit; border: 0; border-radius: 6px; padding: 8px 12px; cursor: pointer; background: #1f2937; color: #fff; margin: 6px 6px 0 0; }
-    button.secondary { background: #e5e7eb; color: #111827; }
-    button:disabled { opacity: .5; cursor: not-allowed; }
-    .chat { margin-top: 10px; }
-    .msg { padding: 8px; border-radius: 6px; margin: 6px 0; white-space: pre-wrap; font-size: 13px; }
-    .msg.user { background: #dbeafe; }
-    .msg.agent { background: #f3f4f6; }
-    .msg.err { background: #fee2e2; color: #991b1b; }
-    details { margin-top: 12px; }
-    summary { cursor: pointer; font-size: 12px; color: #374151; }
-    .note { font-size: 12px; color: #92400e; background: #fef3c7; padding: 6px 8px; border-radius: 6px; margin-top: 8px; }
+    html, body { margin: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, Arial, sans-serif;
+      font-size: 15px; line-height: 1.45;
+      padding: 14px; color: var(--fg); background: var(--bg);
+    }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    h1 { font-size: 18px; margin: 0; font-weight: 600; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); white-space: nowrap; }
+    .pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+    .pill.ok { color: var(--ok); border-color: var(--ok); }
+    .pill.ok::before { background: var(--ok); }
+    .pill.ko { color: var(--ko); border-color: var(--ko); }
+    .pill.ko::before { background: var(--ko); }
+    .intro { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+
+    .section-title { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 16px 0 6px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+
+    .mail-subject { font-weight: 600; font-size: 15px; margin: 0 0 2px; overflow-wrap: anywhere; }
+    .mail-from { color: var(--muted); font-size: 13px; margin: 0 0 8px; overflow-wrap: anywhere; }
+    .mail-body { font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 4.4em; overflow: hidden; position: relative; }
+    .mail-body.open { max-height: 260px; overflow: auto; }
+    .link { background: none; border: 0; padding: 0; margin: 8px 0 0; color: var(--accent); font: inherit; font-size: 13px; cursor: pointer; }
+
+    textarea, input[type=password], input[type=text] {
+      width: 100%; font: inherit; font-size: 15px; color: var(--fg); background: var(--bg);
+      border: 1px solid var(--border); border-radius: 8px; padding: 10px;
+    }
+    textarea { min-height: 84px; resize: vertical; }
+    textarea:focus, input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+    .chip { font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); cursor: pointer; }
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+
+    .btn { font: inherit; font-size: 15px; font-weight: 600; border: 0; border-radius: 8px; padding: 11px 14px; cursor: pointer; width: 100%; margin-top: 10px; background: var(--accent); color: var(--accent-fg); }
+    .btn.secondary { background: var(--card); color: var(--fg); border: 1px solid var(--border); font-weight: 500; }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .row { display: flex; gap: 8px; }
+    .row .btn { margin-top: 10px; }
+
+    .result { margin-top: 16px; border: 2px solid var(--accent); border-radius: 10px; background: var(--card); padding: 12px; display: none; }
+    .result-title { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); margin: 0 0 8px; }
+    .result-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.55; user-select: text; }
+
+    .banner { border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-top: 12px; display: none; }
+    .banner.err { background: color-mix(in srgb, var(--ko) 14%, var(--bg)); border: 1px solid var(--ko); }
+    .banner.info { background: var(--card); border: 1px solid var(--border); color: var(--muted); }
+    .banner.good { background: color-mix(in srgb, var(--ok) 14%, var(--bg)); border: 1px solid var(--ok); }
+
+    details { margin-top: 20px; border-top: 1px solid var(--border); padding-top: 10px; }
+    summary { cursor: pointer; font-size: 13px; color: var(--muted); }
+    .field-label { font-size: 13px; font-weight: 600; margin: 10px 0 4px; }
+
+    .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; margin-right: 8px; vertical-align: -2px; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .empty { text-align: center; color: var(--muted); padding: 24px 8px; }
   </style>
 </head>
 <body>
-  <h1>Agent Vantelor <span id="status" class="status">test en cours</span></h1>
-  <div class="muted">L'agent propose un texte. Il n'envoie jamais le message. Vous l'envoyez avec le bouton Envoyer d'Outlook.</div>
+  <header>
+    <h1>Agent Vantelor</h1>
+    <span id="status" class="pill">test en cours</span>
+  </header>
+  <p class="intro">L'agent propose un texte. Il n'envoie jamais le message : vous l'envoyez vous-même avec le bouton Envoyer d'Outlook.</p>
 
-  <div class="label">Message concerné</div>
-  <div id="ctx" class="box">Chargement du message...</div>
+  <div id="emptyState" class="empty" style="display:none">Sélectionnez un message pour commencer.</div>
 
-  <div class="label">Votre demande à l'agent</div>
-  <textarea id="instruction" placeholder="Exemple : rends la réponse plus courte et propose une chambre double pour le 24 décembre."></textarea>
-  <div>
-    <button id="send">Demander à l'agent</button>
-    <button id="reload" class="secondary">Relire le message</button>
+  <div id="mainArea">
+    <div class="section-title">Message concerné</div>
+    <div class="card">
+      <p id="mailSubject" class="mail-subject">Chargement du message...</p>
+      <p id="mailFrom" class="mail-from"></p>
+      <div id="mailBody" class="mail-body"></div>
+      <button id="toggleBody" class="link" style="display:none">Afficher tout le message</button>
+    </div>
+
+    <div class="section-title">Votre demande</div>
+    <textarea id="instruction" placeholder="Exemple : rends la réponse plus courte et propose une chambre double pour le 24 décembre."></textarea>
+    <div class="chips" id="chips">
+      <button class="chip" data-text="Fais une réponse courte et polie.">Réponse courte</button>
+      <button class="chip" data-text="Remercie le client pour son message.">Remercier</button>
+      <button class="chip" data-text="Rends le ton plus chaleureux.">Plus chaleureux</button>
+      <button class="chip" data-text="Traduis la réponse en anglais.">En anglais</button>
+    </div>
+    <button id="send" class="btn">Demander à l'agent</button>
+    <button id="reload" class="btn secondary">Relire le message</button>
+
+    <div id="errBanner" class="banner err"></div>
+
+    <div id="result" class="result">
+      <p class="result-title">Proposition de l'agent</p>
+      <div id="resultText" class="result-text"></div>
+      <div class="row">
+        <button id="apply" class="btn">Appliquer au brouillon</button>
+        <button id="copy" class="btn secondary">Copier le texte</button>
+      </div>
+      <div id="okBanner" class="banner good"></div>
+    </div>
+
+    <div id="modeNote" class="banner info"></div>
   </div>
-
-  <div id="chat" class="chat"></div>
-  <div>
-    <button id="apply" class="secondary" disabled>Appliquer au brouillon</button>
-    <button id="copy" class="secondary" disabled>Copier le texte</button>
-  </div>
-  <div id="modeNote" class="note" style="display:none"></div>
 
   <details>
     <summary>Réglages (test)</summary>
-    <div class="label">Adresse du service</div>
+    <div class="field-label">Adresse du service</div>
     <input id="baseUrl" type="text" />
-    <div class="label">Code d'accès</div>
+    <div class="field-label">Code d'accès</div>
     <input id="accessCode" type="password" autocomplete="off" placeholder="À saisir une seule fois" />
-    <button id="save" class="secondary">Enregistrer</button>
+    <button id="save" class="btn secondary">Enregistrer</button>
+    <div id="saveNote" class="banner good"></div>
   </details>
 
   <script>
     var DEFAULT_BASE = "https://n8n.vantelor.com/webhook";
     var HEADER_NAME = "x-hub-secret";
-    var state = { item: null, composeMode: false, subject: "", from: "", body: "", lastText: "", history: [] };
+    var state = { item: null, composeMode: false, subject: "", from: "", body: "", lastText: "", history: [], token: 0 };
 
     function $(id) { return document.getElementById(id); }
     function lsGet(k, d) { try { var v = window.localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
     function lsSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
-    function setStatus(text, cls) { var s = $("status"); s.textContent = text; s.className = "status " + (cls || ""); }
-    function addMsg(text, cls) { var d = document.createElement("div"); d.className = "msg " + cls; d.textContent = text; $("chat").appendChild(d); d.scrollIntoView({ block: "end" }); }
+    function show(id, on) { $(id).style.display = on ? "block" : "none"; }
+    function setStatus(text, cls) { var s = $("status"); s.textContent = text; s.className = "pill " + (cls || ""); }
+    function showBanner(id, text) { var b = $(id); b.textContent = text; b.style.display = text ? "block" : "none"; }
+
+    function applyTheme() {
+      try {
+        var t = Office.context.officeTheme;
+        if (t && t.bodyBackgroundColor && t.bodyForegroundColor) {
+          var r = document.documentElement.style;
+          r.setProperty("--bg", t.bodyBackgroundColor);
+          r.setProperty("--fg", t.bodyForegroundColor);
+        }
+      } catch (e) {}
+    }
 
     function getAsyncP(fn) {
       return new Promise(function (resolve) {
@@ -79,26 +166,59 @@
       });
     }
 
+    function resetForNewItem() {
+      state.history = [];
+      state.lastText = "";
+      $("instruction").value = "";
+      show("result", false);
+      showBanner("errBanner", "");
+      showBanner("okBanner", "");
+      $("mailBody").classList.remove("open");
+      $("toggleBody").textContent = "Afficher tout le message";
+    }
+
     async function readMessage() {
+      var token = ++state.token;
       var item = Office.context.mailbox.item;
+      if (!item) {
+        show("mainArea", false);
+        show("emptyState", true);
+        return;
+      }
+      show("emptyState", false);
+      show("mainArea", true);
       state.item = item;
       state.composeMode = typeof item.body.setAsync === "function";
+      var subject, from;
       if (state.composeMode) {
-        state.subject = (await getAsyncP(function (cb) { item.subject.getAsync(cb); })) || "";
+        subject = (await getAsyncP(function (cb) { item.subject.getAsync(cb); })) || "";
         var to = await getAsyncP(function (cb) { item.to.getAsync(cb); });
-        state.from = (to && to.length) ? to.map(function (r) { return r.emailAddress; }).join(", ") : "";
+        from = (to && to.length) ? to.map(function (r) { return r.emailAddress; }).join(", ") : "";
       } else {
-        state.subject = item.subject || "";
-        state.from = (item.from && item.from.emailAddress) ? item.from.emailAddress : "";
+        subject = item.subject || "";
+        from = (item.from && item.from.emailAddress) ? item.from.emailAddress : "";
       }
-      state.body = (await getAsyncP(function (cb) { item.body.getAsync(Office.CoercionType.Text, cb); })) || "";
-      $("ctx").textContent = "Objet : " + state.subject + "\n" + (state.composeMode ? "À : " : "De : ") + state.from + "\n\n" + state.body.slice(0, 1500) + (state.body.length > 1500 ? "\n[...]" : "");
-      var note = $("modeNote");
-      if (state.composeMode) { note.style.display = "none"; }
-      else {
-        note.style.display = "block";
-        note.textContent = "Message ouvert en lecture : le bouton Appliquer est indisponible. Utilisez Copier le texte, ou ouvrez une réponse pour appliquer directement au brouillon.";
+      var body = (await getAsyncP(function (cb) { item.body.getAsync(Office.CoercionType.Text, cb); })) || "";
+      if (token !== state.token) { return; }
+      state.subject = subject; state.from = from; state.body = body;
+
+      $("mailSubject").textContent = subject || "(sans objet)";
+      $("mailFrom").textContent = (state.composeMode ? "À : " : "De : ") + (from || "inconnu");
+      var preview = body.length > 4000 ? body.slice(0, 4000) + "\n[...]" : body;
+      $("mailBody").textContent = preview;
+      $("toggleBody").style.display = body.length > 160 ? "inline" : "none";
+
+      if (state.composeMode) {
+        showBanner("modeNote", "");
+      } else {
+        showBanner("modeNote", "Message ouvert en lecture : le bouton Appliquer est indisponible. Utilisez Copier le texte, ou ouvrez une réponse pour écrire directement dans le brouillon.");
       }
+      $("apply").style.display = state.composeMode ? "block" : "none";
+    }
+
+    function onItemChanged() {
+      resetForNewItem();
+      readMessage();
     }
 
     async function health() {
@@ -110,13 +230,22 @@
       setStatus("agent hors ligne", "ko");
     }
 
+    function setBusy(on) {
+      var b = $("send");
+      b.disabled = on;
+      if (on) { b.innerHTML = '<span class="spinner"></span>L’agent rédige...'; }
+      else { b.textContent = "Demander à l'agent"; }
+    }
+
     async function ask() {
       var instruction = $("instruction").value.trim();
-      if (!instruction) { return; }
+      showBanner("errBanner", "");
+      showBanner("okBanner", "");
+      if (!instruction) { showBanner("errBanner", "Écrivez d'abord ce que l'agent doit faire."); return; }
       var code = $("accessCode").value || lsGet("accessCode", "");
-      if (!code) { addMsg("Saisissez d'abord le code d'accès dans les réglages.", "err"); return; }
-      $("send").disabled = true;
-      addMsg(instruction, "user");
+      if (!code) { showBanner("errBanner", "Saisissez d'abord le code d'accès dans les réglages, en bas du volet."); return; }
+      var itemAtStart = state.token;
+      setBusy(true);
       var draft = state.composeMode ? ((await getAsyncP(function (cb) { state.item.body.getAsync(Office.CoercionType.Text, cb); })) || "") : state.body;
       var payload = {
         instruction: instruction,
@@ -130,21 +259,23 @@
         var headers = { "Content-Type": "application/json" };
         headers[HEADER_NAME] = code;
         var r = await fetch($("baseUrl").value.replace(/\/$/, "") + "/outlook-chat", { method: "POST", headers: headers, body: JSON.stringify(payload) });
-        if (r.status === 401 || r.status === 403) { addMsg("Code d'accès refusé.", "err"); }
+        if (itemAtStart !== state.token) { setBusy(false); return; }
+        if (r.status === 401 || r.status === 403) { showBanner("errBanner", "Code d'accès refusé. Vérifiez-le dans les réglages."); }
         else {
           var j = await r.json();
           if (j.ok) {
             state.lastText = j.text;
             state.history.push({ role: "user", content: instruction });
             state.history.push({ role: "agent", content: j.text });
-            addMsg(j.text, "agent");
+            $("resultText").textContent = j.text;
+            show("result", true);
+            $("result").scrollIntoView({ behavior: "smooth", block: "start" });
             $("apply").disabled = !state.composeMode;
-            $("copy").disabled = false;
             $("instruction").value = "";
-          } else { addMsg(j.error || "L'agent n'a pas répondu.", "err"); }
+          } else { showBanner("errBanner", j.error || "L'agent n'a pas répondu."); }
         }
-      } catch (e) { addMsg("Impossible de joindre l'agent. Vérifiez la connexion.", "err"); }
-      $("send").disabled = false;
+      } catch (e) { showBanner("errBanner", "Impossible de joindre l'agent. Vérifiez la connexion."); }
+      setBusy(false);
     }
 
     function escapeHtml(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
@@ -153,8 +284,8 @@
       if (!state.composeMode || !state.lastText) { return; }
       var html = "<div>" + escapeHtml(state.lastText).replace(/\n/g, "<br>") + "</div>";
       state.item.body.setAsync(html, { coercionType: Office.CoercionType.Html }, function (r) {
-        if (r.status === Office.AsyncResultStatus.Succeeded) { addMsg("Brouillon mis à jour. Relisez-le puis envoyez-le vous-même.", "agent"); }
-        else { addMsg("Impossible de modifier le brouillon : " + (r.error && r.error.message ? r.error.message : "erreur"), "err"); }
+        if (r.status === Office.AsyncResultStatus.Succeeded) { showBanner("okBanner", "Brouillon mis à jour. Relisez-le, puis envoyez-le vous-même."); }
+        else { showBanner("errBanner", "Impossible de modifier le brouillon : " + (r.error && r.error.message ? r.error.message : "erreur")); }
       });
     }
 
@@ -162,18 +293,40 @@
       if (!state.lastText) { return; }
       var ta = document.createElement("textarea");
       ta.value = state.lastText; document.body.appendChild(ta); ta.select();
-      try { document.execCommand("copy"); addMsg("Texte copié.", "agent"); } catch (e) { addMsg("Copie impossible.", "err"); }
+      try { document.execCommand("copy"); showBanner("okBanner", "Texte copié. Collez-le dans votre réponse."); }
+      catch (e) { showBanner("errBanner", "Copie impossible. Sélectionnez le texte à la main."); }
       document.body.removeChild(ta);
     }
 
     Office.onReady(function () {
+      applyTheme();
       $("baseUrl").value = lsGet("baseUrl", DEFAULT_BASE);
       $("accessCode").value = lsGet("accessCode", "");
-      $("save").onclick = function () { lsSet("baseUrl", $("baseUrl").value.trim()); lsSet("accessCode", $("accessCode").value); health(); addMsg("Réglages enregistrés.", "agent"); };
+      $("save").onclick = function () {
+        lsSet("baseUrl", $("baseUrl").value.trim());
+        lsSet("accessCode", $("accessCode").value);
+        health();
+        showBanner("saveNote", "Réglages enregistrés.");
+      };
       $("send").onclick = ask;
-      $("reload").onclick = readMessage;
+      $("reload").onclick = function () { resetForNewItem(); readMessage(); };
       $("apply").onclick = applyToDraft;
       $("copy").onclick = copyText;
+      $("toggleBody").onclick = function () {
+        var open = $("mailBody").classList.toggle("open");
+        $("toggleBody").textContent = open ? "Réduire le message" : "Afficher tout le message";
+      };
+      var chips = document.querySelectorAll(".chip");
+      for (var i = 0; i < chips.length; i++) {
+        chips[i].onclick = function () {
+          var ta = $("instruction");
+          ta.value = this.getAttribute("data-text");
+          ta.focus();
+        };
+      }
+      try {
+        Office.context.mailbox.addHandlerAsync(Office.EventType.ItemChanged, onItemChanged);
+      } catch (e) {}
       readMessage().then(health);
     });
   </script>
