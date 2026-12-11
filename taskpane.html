@@ -131,6 +131,7 @@
       <p class="result-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>Proposition de l'agent</p>
       <div id="resultText" class="result-text"></div>
       <div class="row">
+        <button id="reply" class="btn small"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v3"/></svg><span>Répondre avec ce texte</span></button>
         <button id="apply" class="btn small"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>Appliquer</span></button>
         <button id="copy" class="btn secondary small"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>Copier</span></button>
       </div>
@@ -220,9 +221,10 @@
       if (state.composeMode) {
         showBanner("modeNote", "");
       } else {
-        showBanner("modeNote", "Message ouvert en lecture : le bouton Appliquer est indisponible. Utilisez Copier le texte, ou ouvrez une réponse pour écrire directement dans le brouillon.");
+        showBanner("modeNote", "Le bouton « Répondre avec ce texte » ouvre une réponse à ce mail avec la proposition déjà collée. Vous relisez, puis vous envoyez.");
       }
-      $("apply").style.display = state.composeMode ? "block" : "none";
+      $("apply").style.display = state.composeMode ? "" : "none";
+      $("reply").style.display = state.composeMode ? "none" : "";
     }
 
     function onItemChanged() {
@@ -287,11 +289,25 @@
       setBusy(false);
     }
 
+    function cleanText(t) { return (t || "").replace(/^\s*Objet\s*:[^\n]*\n+/i, "").trim(); }
+    function toHtml(t) { return "<div>" + escapeHtml(cleanText(t)).replace(/\n/g, "<br>") + "</div>"; }
+
+    function replyNow() {
+      if (!state.lastText || !state.item) { return; }
+      showBanner("errBanner", "");
+      try {
+        state.item.displayReplyForm({ htmlBody: toHtml(state.lastText) });
+        showBanner("okBanner", "Réponse ouverte avec le texte. Relisez-la, puis envoyez-la vous-même.");
+      } catch (e) {
+        showBanner("errBanner", "Impossible d'ouvrir la réponse. Utilisez Copier.");
+      }
+    }
+
     function escapeHtml(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 
     function applyToDraft() {
       if (!state.composeMode || !state.lastText) { return; }
-      var html = "<div>" + escapeHtml(state.lastText).replace(/\n/g, "<br>") + "</div>";
+      var html = toHtml(state.lastText);
       state.item.body.setAsync(html, { coercionType: Office.CoercionType.Html }, function (r) {
         if (r.status === Office.AsyncResultStatus.Succeeded) { showBanner("okBanner", "Brouillon mis à jour. Relisez-le, puis envoyez-le vous-même."); }
         else { showBanner("errBanner", "Impossible de modifier le brouillon : " + (r.error && r.error.message ? r.error.message : "erreur")); }
@@ -301,7 +317,7 @@
     function copyText() {
       if (!state.lastText) { return; }
       var ta = document.createElement("textarea");
-      ta.value = state.lastText; document.body.appendChild(ta); ta.select();
+      ta.value = cleanText(state.lastText); document.body.appendChild(ta); ta.select();
       try { document.execCommand("copy"); showBanner("okBanner", "Texte copié. Collez-le dans votre réponse."); }
       catch (e) { showBanner("errBanner", "Copie impossible. Sélectionnez le texte à la main."); }
       document.body.removeChild(ta);
@@ -321,6 +337,7 @@
       $("send").onclick = ask;
       $("reload").onclick = function () { resetForNewItem(); readMessage(); };
       $("apply").onclick = applyToDraft;
+      $("reply").onclick = replyNow;
       $("copy").onclick = copyText;
       $("toggleBody").onclick = function () {
         var open = $("mailBody").classList.toggle("open");
