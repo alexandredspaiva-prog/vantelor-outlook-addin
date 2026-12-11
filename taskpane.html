@@ -10,8 +10,9 @@
     :root {
       --bg: #f6f7fb;
       --fg: #1b2333;
-      --accent: #0e9a72;
-      --accent2: #1d7fd6;
+      --accent: #0b9468;
+      --accent2: #2766d8;
+      --grad: linear-gradient(135deg, #0b9468 0%, #0a8f9b 55%, #2766d8 100%);
       --accent-fg: #ffffff;
       --surface: #ffffff;
       --card: color-mix(in srgb, var(--fg) 4%, var(--bg));
@@ -22,7 +23,7 @@
       --shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 14px rgba(16,24,40,.06);
     }
     @media (prefers-color-scheme: dark) {
-      :root { --bg: #1c1d22; --fg: #eef0f6; --accent: #34d399; --accent2: #38bdf8; --accent-fg: #06231a; --surface: #25262d; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.35); }
+      :root { --bg: #1c1d22; --fg: #eef0f6; --accent: #34d399; --accent2: #60a5fa; --grad: linear-gradient(135deg, #34d399 0%, #2dd4bf 55%, #60a5fa 100%); --accent-fg: #06231a; --surface: #25262d; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.35); }
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; }
@@ -60,7 +61,7 @@
     .chip { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--fg); cursor: pointer; transition: all .15s; }
     .chip:hover { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
 
-    .btn { display: flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-size: 15px; font-weight: 600; border: 0; border-radius: 12px; padding: 13px 14px; cursor: pointer; width: 100%; margin-top: 12px; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: var(--accent-fg); box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 35%, transparent); transition: transform .1s, filter .15s; }
+    .btn { display: flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-size: 15px; font-weight: 600; border: 0; border-radius: 12px; padding: 13px 14px; cursor: pointer; width: 100%; margin-top: 12px; background: var(--grad); color: var(--accent-fg); box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 35%, transparent); transition: transform .1s, filter .15s; }
     .btn:hover:not(:disabled) { filter: brightness(1.07); }
     .btn:active:not(:disabled) { transform: translateY(1px); }
     .btn.secondary { background: var(--surface); color: var(--fg); border: 1px solid var(--border); font-weight: 500; box-shadow: none; }
@@ -70,7 +71,7 @@
     .row .btn { margin-top: 12px; }
 
     .result { margin-top: 18px; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); padding: 14px; display: none; position: relative; border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border)); }
-    .result::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px; border-radius: 0 4px 4px 0; background: linear-gradient(180deg, var(--accent), var(--accent2)); }
+    .result::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px; border-radius: 0 4px 4px 0; background: var(--grad); }
     .result-title { font-size: 12px; font-weight: 650; color: var(--accent); margin: 0 0 10px 6px; display: flex; align-items: center; gap: 6px; }
     .result-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.6; margin-left: 6px; user-select: text; }
 
