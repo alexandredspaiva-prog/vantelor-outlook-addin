@@ -4,10 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+  <meta name="color-scheme" content="only light" />
   <title>Agent Vantelor</title>
   <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
   <style>
-    :root {
+    :root { color-scheme: only light;
       --bg: #f6f7fb;
       --fg: #1b2333;
       --accent: #0b9468;
@@ -21,9 +22,6 @@
       --ok: #16a34a;
       --ko: #dc2626;
       --shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 14px rgba(16,24,40,.06);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root { --bg: #1c1d22; --fg: #eef0f6; --accent: #34d399; --accent2: #60a5fa; --grad: linear-gradient(135deg, #34d399 0%, #2dd4bf 55%, #60a5fa 100%); --accent-fg: #06231a; --surface: #25262d; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.35); }
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; }
