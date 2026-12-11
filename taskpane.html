@@ -10,8 +10,8 @@
     :root {
       --bg: #f6f7fb;
       --fg: #1b2333;
-      --accent: #4f46e5;
-      --accent2: #7c3aed;
+      --accent: #0e9a72;
+      --accent2: #1d7fd6;
       --accent-fg: #ffffff;
       --surface: #ffffff;
       --card: color-mix(in srgb, var(--fg) 4%, var(--bg));
@@ -22,7 +22,7 @@
       --shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 14px rgba(16,24,40,.06);
     }
     @media (prefers-color-scheme: dark) {
-      :root { --bg: #1c1d22; --fg: #eef0f6; --accent: #818cf8; --accent2: #a78bfa; --accent-fg: #14142a; --surface: #25262d; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.35); }
+      :root { --bg: #1c1d22; --fg: #eef0f6; --accent: #34d399; --accent2: #38bdf8; --accent-fg: #06231a; --surface: #25262d; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.35); }
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; }
@@ -30,7 +30,7 @@
     svg { display: block; flex: none; }
 
     header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
-    .logo { width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 19px; box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 40%, transparent); }
+    .logo { width: 42px; height: 42px; object-fit: contain; flex: none; filter: drop-shadow(0 3px 6px color-mix(in srgb, var(--accent) 35%, transparent)); }
     .titles { flex: 1; min-width: 0; }
     h1 { font-size: 17px; margin: 0; font-weight: 650; letter-spacing: -.01em; line-height: 1.2; }
     .sub { font-size: 12px; color: var(--muted); margin: 0; }
@@ -91,7 +91,7 @@
 </head>
 <body>
   <header>
-    <div class="logo">V</div>
+    <img class="logo" src="logo.png" alt="Vantelor" width="42" height="42" />
     <div class="titles">
       <h1>Agent Vantelor</h1>
       <p class="sub">Assistant de réponse</p>
